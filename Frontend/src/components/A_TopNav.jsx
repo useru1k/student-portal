@@ -1,11 +1,34 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { AlignLeft, X, ChevronDown, LogOut, User, Settings } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { AlignLeft, X, ChevronDown, LogOut, User, Settings, ShieldAlert, Sparkles } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
 
 const A_TopNav = ({ isSideNavOpen, toggleSideNav, adminName = 'Karthiban R', adminID = 'ADM001' }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
+
+  const [currentAdmin, setCurrentAdmin] = useState(adminName);
+  const [currentId, setCurrentId] = useState(adminID);
+
+  useEffect(() => {
+    const adminData = localStorage.getItem('adminData');
+    if (adminData) {
+      try {
+        const parsed = JSON.parse(adminData);
+        if (parsed.name) setCurrentAdmin(parsed.name);
+        if (parsed.id) setCurrentId(parsed.id);
+      } catch (e) {}
+    } else {
+      const portalUser = localStorage.getItem('portalUser');
+      if (portalUser) {
+        try {
+          const parsed = JSON.parse(portalUser);
+          if (parsed.name) setCurrentAdmin(parsed.name);
+          if (parsed.id) setCurrentId(parsed.id);
+        } catch (e) {}
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -24,7 +47,7 @@ const A_TopNav = ({ isSideNavOpen, toggleSideNav, adminName = 'Karthiban R', adm
     navigate('/');
   };
 
-  const initials = adminName
+  const initials = currentAdmin
     .split(' ')
     .map((n) => n[0])
     .join('')
@@ -32,279 +55,86 @@ const A_TopNav = ({ isSideNavOpen, toggleSideNav, adminName = 'Karthiban R', adm
     .slice(0, 2);
 
   return (
-    <nav className="topnav-bar">
-      <style>{`
-        .topnav-bar {
-          position: fixed;
-          top: 0; left: 0;
-          width: 100%;
-          height: 60px;
-          z-index: 100;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 0 20px;
-          background: #111827;
-          border-bottom: 1px solid rgba(255,255,255,0.07);
-          box-shadow: 0 2px 12px rgba(0,0,0,0.35);
-        }
-
-        .topnav-left {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-        }
-
-        .topnav-toggle {
-          width: 36px; height: 36px;
-          border-radius: 10px;
-          border: 1px solid rgba(255,255,255,0.1);
-          background: rgba(255,255,255,0.05);
-          color: #94a3b8;
-          display: flex; align-items: center; justify-content: center;
-          cursor: pointer;
-          transition: background 0.18s, color 0.18s;
-          flex-shrink: 0;
-        }
-        .topnav-toggle:hover { background: rgba(255,255,255,0.1); color: #f0f6ff; }
-
-        .topnav-brand {
-          display: flex;
-          align-items: center;
-          gap: 9px;
-          text-decoration: none;
-        }
-
-        .topnav-brand-icon {
-          width: 30px; height: 30px;
-          border-radius: 9px;
-          background: linear-gradient(135deg, #f59e0b, #ef4444);
-          display: flex; align-items: center; justify-content: center;
-          font-size: 15px;
-          box-shadow: 0 4px 12px rgba(245,158,11,0.25);
-        }
-
-        .topnav-brand-text {
-          font-family: 'Space Grotesk', 'Inter', sans-serif;
-          font-size: 1rem;
-          font-weight: 700;
-          color: #f0f6ff;
-          letter-spacing: -0.02em;
-        }
-
-        .topnav-admin-badge {
-          padding: 3px 8px;
-          border-radius: 6px;
-          background: rgba(245,158,11,0.12);
-          border: 1px solid rgba(245,158,11,0.2);
-          color: #fbbf24;
-          font-size: 0.7rem;
-          font-weight: 700;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-        }
-
-        .topnav-divider {
-          width: 1px; height: 22px;
-          background: rgba(255,255,255,0.1);
-          margin: 0 4px;
-        }
-
-        .topnav-welcome {
-          font-size: 0.88rem;
-          color: #64748b;
-          white-space: nowrap;
-        }
-        .topnav-welcome strong { color: #94a3b8; font-weight: 600; }
-
-        .topnav-right {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .topnav-user-btn {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 5px 12px 5px 5px;
-          border-radius: 999px;
-          border: 1px solid rgba(255,255,255,0.1);
-          background: rgba(255,255,255,0.04);
-          cursor: pointer;
-          transition: background 0.18s, border-color 0.18s;
-        }
-        .topnav-user-btn:hover {
-          background: rgba(255,255,255,0.08);
-          border-color: rgba(255,255,255,0.16);
-        }
-
-        .topnav-avatar {
-          width: 30px; height: 30px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #f59e0b, #ef4444);
-          color: #fff;
-          font-size: 0.72rem;
-          font-weight: 700;
-          display: flex; align-items: center; justify-content: center;
-          letter-spacing: 0.04em;
-          flex-shrink: 0;
-        }
-
-        .topnav-user-info {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          line-height: 1.2;
-        }
-        .topnav-user-name {
-          font-size: 0.82rem;
-          font-weight: 600;
-          color: #e2e8f0;
-          max-width: 110px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-        .topnav-user-id {
-          font-size: 0.72rem;
-          color: #4a5c78;
-        }
-
-        .topnav-chevron {
-          color: #4a5c78;
-          transition: transform 0.2s;
-        }
-        .topnav-chevron.open { transform: rotate(180deg); }
-
-        .topnav-user-wrap { position: relative; }
-
-        .topnav-dropdown {
-          position: absolute;
-          top: calc(100% + 8px);
-          right: 0;
-          min-width: 190px;
-          background: #1e2535;
-          border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 14px;
-          box-shadow: 0 16px 48px rgba(0,0,0,0.45);
-          overflow: hidden;
-          animation: ddFadeIn 0.15s ease;
-          z-index: 200;
-        }
-
-        @keyframes ddFadeIn {
-          from { opacity: 0; transform: translateY(-6px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .topnav-dropdown-header {
-          padding: 14px 16px 10px;
-          border-bottom: 1px solid rgba(255,255,255,0.07);
-        }
-        .topnav-dropdown-name {
-          font-size: 0.88rem;
-          font-weight: 600;
-          color: #e2e8f0;
-        }
-        .topnav-dropdown-id {
-          font-size: 0.78rem;
-          color: #4a5c78;
-          margin-top: 2px;
-        }
-
-        .topnav-dropdown-item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 11px 16px;
-          color: #94a3b8;
-          font-size: 0.88rem;
-          text-decoration: none;
-          transition: background 0.15s, color 0.15s;
-          cursor: pointer;
-          background: transparent;
-          border: none;
-          width: 100%;
-          text-align: left;
-          font-family: 'Inter', sans-serif;
-        }
-        .topnav-dropdown-item:hover { background: rgba(255,255,255,0.06); color: #e2e8f0; }
-        .topnav-dropdown-item.danger { color: #f87171; }
-        .topnav-dropdown-item.danger:hover { background: rgba(248,113,113,0.08); color: #fca5a5; }
-
-        .topnav-dropdown-sep {
-          height: 1px;
-          background: rgba(255,255,255,0.07);
-          margin: 2px 0;
-        }
-
-        @media (max-width: 500px) {
-          .topnav-welcome { display: none; }
-          .topnav-divider { display: none; }
-          .topnav-admin-badge { display: none; }
-          .topnav-user-name { max-width: 70px; }
-        }
-      `}</style>
-
+    <nav className="fixed top-0 left-0 w-full h-[60px] z-50 flex items-center justify-between px-4 md:px-6 bg-slate-950/80 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-black/30">
       {/* Left */}
-      <div className="topnav-left">
-        <button className="topnav-toggle" onClick={toggleSideNav} aria-label="Toggle sidebar">
+      <div className="flex items-center gap-3 md:gap-4">
+        <button
+          className="w-9 h-9 rounded-xl border border-white/10 bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all"
+          onClick={toggleSideNav}
+          aria-label="Toggle sidebar"
+        >
           {isSideNavOpen ? <X size={18} /> : <AlignLeft size={18} />}
         </button>
 
-        <a href="/adashboard" className="topnav-brand">
-          <div className="topnav-brand-icon">🛡️</div>
-          <span className="topnav-brand-text">SIET LMS</span>
-        </a>
+        <Link to="/adashboard/acourses" className="flex items-center gap-2.5 no-underline">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-600 flex items-center justify-center text-sm shadow-md shadow-amber-500/25">
+            ⚡
+          </div>
+          <span className="font-extrabold text-base tracking-tight text-white hidden sm:inline-block">
+            SIET <span className="text-amber-400">ADMIN CONSOLE</span>
+          </span>
+        </Link>
 
-        <span className="topnav-admin-badge">Admin</span>
-
-        <div className="topnav-divider" />
-        <span className="topnav-welcome">
-          Welcome, <strong>{adminName}</strong>
+        <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/25">
+          Root Access
         </span>
       </div>
 
       {/* Right */}
-      <div className="topnav-right">
-        <div className="topnav-user-wrap" ref={dropdownRef}>
+      <div className="flex items-center gap-3">
+        <div className="relative" ref={dropdownRef}>
           <button
-            className="topnav-user-btn"
+            className="flex items-center gap-2.5 p-1.5 pr-3 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 hover:border-amber-500/30 transition-all"
             onClick={() => setIsDropdownOpen((v) => !v)}
             aria-expanded={isDropdownOpen}
           >
-            <div className="topnav-avatar">{initials}</div>
-            <div className="topnav-user-info">
-              <span className="topnav-user-name">{adminName}</span>
-              <span className="topnav-user-id">{adminID}</span>
+            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-500 to-rose-600 text-white text-xs font-bold flex items-center justify-center shadow-sm">
+              {initials}
             </div>
-            <ChevronDown size={14} className={`topnav-chevron ${isDropdownOpen ? 'open' : ''}`} />
+            <div className="flex flex-col items-start leading-none text-left">
+              <span className="text-xs font-semibold text-slate-200 max-w-[110px] truncate">
+                {currentAdmin}
+              </span>
+              <span className="text-[10px] text-amber-400 font-mono mt-0.5">{currentId}</span>
+            </div>
+            <ChevronDown
+              size={13}
+              className={`text-slate-400 transition-transform duration-200 ${
+                isDropdownOpen ? 'rotate-180' : ''
+              }`}
+            />
           </button>
 
           {isDropdownOpen && (
-            <div className="topnav-dropdown" role="menu">
-              <div className="topnav-dropdown-header">
-                <div className="topnav-dropdown-name">{adminName}</div>
-                <div className="topnav-dropdown-id">{adminID}</div>
+            <div className="absolute top-full right-0 mt-2 min-w-[200px] rounded-2xl bg-slate-900 border border-white/10 shadow-2xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="px-3 py-2.5 border-b border-white/5 mb-1">
+                <div className="text-xs font-bold text-white truncate">{currentAdmin}</div>
+                <div className="text-[11px] text-amber-400/80 truncate">Administrator: {currentId}</div>
               </div>
-              <a
-                href="/adashboard/aprofile"
-                className="topnav-dropdown-item"
+
+              <Link
+                to="/adashboard/aprofile"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
                 onClick={() => setIsDropdownOpen(false)}
               >
-                <User size={15} /> Profile
-              </a>
-              <a
-                href="/adashboard/settings"
-                className="topnav-dropdown-item"
+                <User size={14} className="text-amber-400" /> Admin Profile
+              </Link>
+
+              <Link
+                to="/adashboard/resourcemonitor"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
                 onClick={() => setIsDropdownOpen(false)}
               >
-                <Settings size={15} /> Settings
-              </a>
-              <div className="topnav-dropdown-sep" />
-              <button className="topnav-dropdown-item danger" onClick={handleLogout}>
-                <LogOut size={15} /> Sign out
+                <Settings size={14} className="text-sky-400" /> System Telemetry
+              </Link>
+
+              <div className="my-1 border-t border-white/5" />
+
+              <button
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-colors"
+                onClick={handleLogout}
+              >
+                <LogOut size={14} /> Sign out
               </button>
             </div>
           )}

@@ -1,154 +1,67 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { BookOpen, CalendarDays, Trophy, Monitor } from 'lucide-react';
+import { BookOpen, CalendarDays, Trophy, Monitor, User, ShieldCheck, Activity } from 'lucide-react';
 
 const navItems = [
-  { to: '/adashboard/acourses',       icon: BookOpen,     label: 'Course Management' },
-  { to: '/adashboard/aupcomingevents',icon: CalendarDays, label: 'Upcoming Events' },
-  { to: '/adashboard/aleaderboard',   icon: Trophy,       label: 'Leaderboard' },
-  { to: '/adashboard/resourcemonitor',icon: Monitor,      label: 'Resource Monitor' },
+  { to: '/adashboard/acourses', icon: BookOpen, label: 'Course Management' },
+  { to: '/adashboard/aupcomingevents', icon: CalendarDays, label: 'Event Scheduler' },
+  { to: '/adashboard/aleaderboard', icon: Trophy, label: 'Student Rankings' },
+  { to: '/adashboard/aprofile', icon: User, label: 'Admin Profile' },
+  { to: '/adashboard/resourcemonitor', icon: Monitor, label: 'System Telemetry', badge: 'Live' },
 ];
 
 const A_SideNav = ({ isOpen }) => {
   return (
-    <>
-      <style>{`
-        .sidenav-admin {
-          position: fixed;
-          top: 60px;
-          left: 0;
-          height: calc(100vh - 60px);
-          width: 240px;
-          background: #111827;
-          border-right: 1px solid rgba(255,255,255,0.07);
-          display: flex;
-          flex-direction: column;
-          padding: 16px 10px;
-          transform: translateX(${isOpen ? '0' : '-100%'});
-          transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
-          z-index: 90;
-          overflow: hidden;
-          box-shadow: 4px 0 24px rgba(0,0,0,0.25);
-        }
-
-        .sidenav-admin-section-label {
-          font-size: 0.68rem;
-          font-weight: 700;
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-          color: #374151;
-          padding: 0 10px;
-          margin-bottom: 6px;
-        }
-
-        .sidenav-admin-link {
-          display: flex;
-          align-items: center;
-          gap: 11px;
-          padding: 10px 12px;
-          border-radius: 10px;
-          text-decoration: none;
-          color: #64748b;
-          font-size: 0.88rem;
-          font-weight: 500;
-          transition: background 0.18s, color 0.18s;
-          margin-bottom: 2px;
-          white-space: nowrap;
-          position: relative;
-        }
-
-        .sidenav-admin-link:hover {
-          background: rgba(255,255,255,0.05);
-          color: #cbd5e1;
-        }
-
-        .sidenav-admin-link.active {
-          background: rgba(245,158,11,0.1);
-          color: #fbbf24;
-          font-weight: 600;
-        }
-
-        .sidenav-admin-link.active .sidenav-admin-icon {
-          color: #fbbf24;
-        }
-
-        .sidenav-admin-icon {
-          flex-shrink: 0;
-          width: 18px;
-          height: 18px;
-          color: #374151;
-          transition: color 0.18s;
-        }
-
-        .sidenav-admin-link:hover .sidenav-admin-icon {
-          color: #94a3b8;
-        }
-
-        .sidenav-admin-active-bar {
-          position: absolute;
-          left: 0;
-          top: 50%;
-          transform: translateY(-50%);
-          width: 3px;
-          height: 20px;
-          border-radius: 0 3px 3px 0;
-          background: linear-gradient(180deg, #f59e0b, #ef4444);
-          opacity: 0;
-          transition: opacity 0.18s;
-        }
-
-        .sidenav-admin-link.active .sidenav-admin-active-bar {
-          opacity: 1;
-        }
-
-        .sidenav-admin-footer {
-          margin-top: auto;
-          padding: 12px 10px;
-          border-top: 1px solid rgba(255,255,255,0.06);
-        }
-
-        .sidenav-admin-footer-text {
-          font-size: 0.72rem;
-          color: #1f2937;
-          text-align: center;
-        }
-
-        .sidenav-admin-badge {
-          margin-left: auto;
-          padding: 2px 7px;
-          border-radius: 5px;
-          background: rgba(245,158,11,0.12);
-          border: 1px solid rgba(245,158,11,0.18);
-          color: #fbbf24;
-          font-size: 0.64rem;
-          font-weight: 700;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          white-space: nowrap;
-        }
-      `}</style>
-
-      <aside className="sidenav-admin" aria-label="Admin sidebar navigation">
-        <div className="sidenav-admin-section-label">Admin Panel</div>
-
-        {navItems.map(({ to, icon: Icon, label, badge }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) => `sidenav-admin-link${isActive ? ' active' : ''}`}
-          >
-            <div className="sidenav-admin-active-bar" />
-            <Icon className="sidenav-admin-icon" />
-            <span>{label}</span>
-            {badge && <span className="sidenav-admin-badge">{badge}</span>}
-          </NavLink>
-        ))}
-
-        <div className="sidenav-admin-footer">
-          <p className="sidenav-admin-footer-text">SIET LMS · Admin Portal</p>
+    <aside
+      className={`fixed top-[60px] left-0 h-[calc(100vh-60px)] w-[240px] bg-slate-950/90 backdrop-blur-xl border-r border-white/10 flex flex-col justify-between p-3.5 z-40 transition-transform duration-300 ease-in-out shadow-2xl ${
+        isOpen ? 'translate-x-0' : '-translate-x-full'
+      }`}
+      aria-label="Admin sidebar navigation"
+    >
+      <div>
+        <div className="px-3 py-2 text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
+          Admin Control Center
         </div>
-      </aside>
-    </>
+
+        <div className="space-y-1 mt-1">
+          {navItems.map(({ to, icon: Icon, label, badge }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `group relative flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
+                  isActive
+                    ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-lg shadow-amber-500/10'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent'
+                }`
+              }
+            >
+              <div className="flex items-center gap-3">
+                <Icon className="w-4 h-4 flex-shrink-0 transition-transform group-hover:scale-110" />
+                <span>{label}</span>
+              </div>
+              {badge && (
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                  {badge}
+                </span>
+              )}
+            </NavLink>
+          ))}
+        </div>
+      </div>
+
+      {/* Admin Status Card */}
+      <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-950/40 via-slate-900 to-slate-900 border border-amber-500/20 space-y-2">
+        <div className="flex items-center gap-2 text-amber-400 text-xs font-bold">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>Admin Superuser</span>
+        </div>
+        <p className="text-[11px] text-slate-400 leading-relaxed">
+          Course curriculum control, tests scheduler & compiler metrics.
+        </p>
+        <div className="text-[10px] text-slate-500 font-mono">SIET Engine Core · Online</div>
+      </div>
+    </aside>
   );
 };
 

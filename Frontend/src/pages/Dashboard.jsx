@@ -30,22 +30,21 @@ const Dashboard = () => {
       <style>{`
         .dashboard-shell {
           min-height: 100vh;
-          background: #0d1117;
+          background: #060913;
           font-family: 'Inter', sans-serif;
+          color: #e2e8f0;
         }
 
-        /* Main content sits below the 60px TopNav */
         .dashboard-body {
           display: flex;
           padding-top: 60px;
           min-height: 100vh;
         }
 
-        /* Content area shifts right when sidebar is open */
         .dashboard-main {
           flex: 1;
           min-width: 0;
-          padding: 28px 28px 40px;
+          padding: 24px 28px 48px;
           transition: margin-left 0.28s cubic-bezier(0.4,0,0.2,1);
           margin-left: 0;
         }
@@ -54,64 +53,32 @@ const Dashboard = () => {
           margin-left: 240px;
         }
 
-        /* Page wrapper — white-on-dark card feel */
         .dashboard-page {
-          background: #161b27;
-          border-radius: 16px;
-          border: 1px solid rgba(255,255,255,0.06);
-          min-height: calc(100vh - 60px - 68px);
-          padding: 28px;
-          box-shadow: 0 4px 32px rgba(0,0,0,0.25);
+          min-height: calc(100vh - 60px - 72px);
         }
 
-        /* Override any legacy white bg from child pages */
-        .dashboard-page .bg-white {
-          background: transparent !important;
-        }
-
-        .dashboard-page h2 {
-          color: #f0f6ff;
-        }
-
-        /* Breadcrumb / page top bar */
-        .dashboard-topbar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 20px;
-        }
-
-        .dashboard-topbar-title {
-          font-size: 1.15rem;
-          font-weight: 700;
-          color: #e2e8f0;
-          letter-spacing: -0.02em;
-        }
-
-        /* Overlay for mobile when sidebar is open */
         .sidenav-overlay {
           display: none;
           position: fixed;
           inset: 0;
-          background: rgba(0,0,0,0.55);
-          z-index: 80;
-          backdrop-filter: blur(2px);
+          background: rgba(0,0,0,0.65);
+          z-index: 35;
+          backdrop-filter: blur(4px);
         }
 
         @media (max-width: 768px) {
           .sidenav-overlay.visible { display: block; }
           .dashboard-main.sidebar-open { margin-left: 0; }
           .dashboard-main { padding: 16px 14px 32px; }
-          .dashboard-page { padding: 18px; border-radius: 12px; }
         }
       `}</style>
 
-      {/* ── Special routes: editor / review / finish — no chrome ── */}
+      {/* Special routes: editor / review / finish — standalone fullscreen */}
       {isSpecialRoute ? (
         <div className="dashboard-shell">
           <Routes>
-            <Route path="editor"       element={<Editor />} />
-            <Route path="review"       element={<Review />} />
+            <Route path="editor" element={<Editor />} />
+            <Route path="review" element={<Review />} />
             <Route path="finishattempt" element={<FinishAttempt />} />
           </Routes>
         </div>
@@ -126,7 +93,7 @@ const Dashboard = () => {
 
           <SideNav isOpen={isSideNavOpen} />
 
-          {/* Mobile overlay — tap to close sidebar */}
+          {/* Mobile overlay */}
           {isSideNavOpen && (
             <div
               className="sidenav-overlay visible"
@@ -141,13 +108,13 @@ const Dashboard = () => {
             >
               <div className="dashboard-page">
                 <Routes>
-                  <Route path="*"                           element={<Courses />} />
-                  <Route path="courses"                     element={<Courses />} />
-                  <Route path="upcomingevents"              element={<UpcomingEvents />} />
-                  <Route path="leaderboard"                 element={<LeaderBoard />} />
-                  <Route path="profile"                     element={<Profile />} />
-                  <Route path="siethome"                    element={<SietHome />} />
-                  <Route path="courses/modules/:courseId"   element={<Modules />} />
+                  <Route path="*" element={<Courses />} />
+                  <Route path="courses" element={<Courses />} />
+                  <Route path="upcomingevents" element={<UpcomingEvents />} />
+                  <Route path="leaderboard" element={<LeaderBoard />} />
+                  <Route path="profile" element={<Profile />} />
+                  <Route path="siethome" element={<SietHome />} />
+                  <Route path="courses/modules/:courseId" element={<Modules />} />
                   <Route path="courses/modules/test/:testId" element={<TestAttempt />} />
                 </Routes>
               </div>

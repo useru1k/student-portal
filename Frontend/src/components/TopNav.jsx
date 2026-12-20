@@ -1,11 +1,34 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { AlignLeft, X, ChevronDown, LogOut, User } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { AlignLeft, X, ChevronDown, LogOut, User, Sparkles, Bell } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
 
 const TopNav = ({ isSideNavOpen, toggleSideNav, studentName = 'Bharathi', studentID = '001' }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
+
+  const [currentName, setCurrentName] = useState(studentName);
+  const [currentId, setCurrentId] = useState(studentID);
+
+  useEffect(() => {
+    const studentData = localStorage.getItem('studentData');
+    if (studentData) {
+      try {
+        const parsed = JSON.parse(studentData);
+        if (parsed.name) setCurrentName(parsed.name);
+        if (parsed.id) setCurrentId(parsed.id);
+      } catch (e) {}
+    } else {
+      const portalUser = localStorage.getItem('portalUser');
+      if (portalUser) {
+        try {
+          const parsed = JSON.parse(portalUser);
+          if (parsed.name) setCurrentName(parsed.name);
+          if (parsed.id) setCurrentId(parsed.id);
+        } catch (e) {}
+      }
+    }
+  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -25,8 +48,7 @@ const TopNav = ({ isSideNavOpen, toggleSideNav, studentName = 'Bharathi', studen
     navigate('/');
   };
 
-  // Generate initials from name
-  const initials = studentName
+  const initials = currentName
     .split(' ')
     .map((n) => n[0])
     .join('')
@@ -34,261 +56,79 @@ const TopNav = ({ isSideNavOpen, toggleSideNav, studentName = 'Bharathi', studen
     .slice(0, 2);
 
   return (
-    <nav className="topnav-bar">
-      <style>{`
-        .topnav-bar {
-          position: fixed;
-          top: 0; left: 0;
-          width: 100%;
-          height: 60px;
-          z-index: 100;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 0 20px;
-          background: #111827;
-          border-bottom: 1px solid rgba(255,255,255,0.07);
-          box-shadow: 0 2px 12px rgba(0,0,0,0.35);
-        }
-
-        .topnav-left {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-        }
-
-        .topnav-toggle {
-          width: 36px; height: 36px;
-          border-radius: 10px;
-          border: 1px solid rgba(255,255,255,0.1);
-          background: rgba(255,255,255,0.05);
-          color: #94a3b8;
-          display: flex; align-items: center; justify-content: center;
-          cursor: pointer;
-          transition: background 0.18s, color 0.18s;
-          flex-shrink: 0;
-        }
-        .topnav-toggle:hover { background: rgba(255,255,255,0.1); color: #f0f6ff; }
-
-        .topnav-brand {
-          display: flex;
-          align-items: center;
-          gap: 9px;
-          text-decoration: none;
-        }
-
-        .topnav-brand-icon {
-          width: 30px; height: 30px;
-          border-radius: 9px;
-          background: linear-gradient(135deg, #38bdf8, #6366f1);
-          display: flex; align-items: center; justify-content: center;
-          font-size: 15px;
-          box-shadow: 0 4px 12px rgba(56,189,248,0.25);
-        }
-
-        .topnav-brand-text {
-          font-family: 'Space Grotesk', 'Inter', sans-serif;
-          font-size: 1rem;
-          font-weight: 700;
-          color: #f0f6ff;
-          letter-spacing: -0.02em;
-        }
-
-        .topnav-divider {
-          width: 1px; height: 22px;
-          background: rgba(255,255,255,0.1);
-          margin: 0 4px;
-        }
-
-        .topnav-welcome {
-          font-size: 0.88rem;
-          color: #64748b;
-          white-space: nowrap;
-        }
-        .topnav-welcome strong { color: #94a3b8; font-weight: 600; }
-
-        /* Right side */
-        .topnav-right {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .topnav-user-btn {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 5px 12px 5px 5px;
-          border-radius: 999px;
-          border: 1px solid rgba(255,255,255,0.1);
-          background: rgba(255,255,255,0.04);
-          cursor: pointer;
-          transition: background 0.18s, border-color 0.18s;
-        }
-        .topnav-user-btn:hover {
-          background: rgba(255,255,255,0.08);
-          border-color: rgba(255,255,255,0.16);
-        }
-
-        .topnav-avatar {
-          width: 30px; height: 30px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #38bdf8, #6366f1);
-          color: #fff;
-          font-size: 0.72rem;
-          font-weight: 700;
-          display: flex; align-items: center; justify-content: center;
-          letter-spacing: 0.04em;
-          flex-shrink: 0;
-        }
-
-        .topnav-user-info {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          line-height: 1.2;
-        }
-        .topnav-user-name {
-          font-size: 0.82rem;
-          font-weight: 600;
-          color: #e2e8f0;
-          max-width: 110px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-        .topnav-user-id {
-          font-size: 0.72rem;
-          color: #4a5c78;
-        }
-
-        .topnav-chevron {
-          color: #4a5c78;
-          transition: transform 0.2s;
-        }
-        .topnav-chevron.open { transform: rotate(180deg); }
-
-        /* Dropdown */
-        .topnav-dropdown {
-          position: absolute;
-          top: calc(100% + 8px);
-          right: 0;
-          min-width: 190px;
-          background: #1e2535;
-          border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 14px;
-          box-shadow: 0 16px 48px rgba(0,0,0,0.45);
-          overflow: hidden;
-          animation: ddFadeIn 0.15s ease;
-          z-index: 200;
-        }
-
-        @keyframes ddFadeIn {
-          from { opacity: 0; transform: translateY(-6px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-
-        .topnav-dropdown-header {
-          padding: 14px 16px 10px;
-          border-bottom: 1px solid rgba(255,255,255,0.07);
-        }
-        .topnav-dropdown-name {
-          font-size: 0.88rem;
-          font-weight: 600;
-          color: #e2e8f0;
-        }
-        .topnav-dropdown-id {
-          font-size: 0.78rem;
-          color: #4a5c78;
-          margin-top: 2px;
-        }
-
-        .topnav-dropdown-item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 11px 16px;
-          color: #94a3b8;
-          font-size: 0.88rem;
-          text-decoration: none;
-          transition: background 0.15s, color 0.15s;
-          cursor: pointer;
-          background: transparent;
-          border: none;
-          width: 100%;
-          text-align: left;
-          font-family: 'Inter', sans-serif;
-        }
-        .topnav-dropdown-item:hover { background: rgba(255,255,255,0.06); color: #e2e8f0; }
-        .topnav-dropdown-item.danger { color: #f87171; }
-        .topnav-dropdown-item.danger:hover { background: rgba(248,113,113,0.08); color: #fca5a5; }
-
-        .topnav-dropdown-sep {
-          height: 1px;
-          background: rgba(255,255,255,0.07);
-          margin: 2px 0;
-        }
-
-        /* Wrapper needed for relative positioning of dropdown */
-        .topnav-user-wrap { position: relative; }
-
-        @media (max-width: 500px) {
-          .topnav-welcome { display: none; }
-          .topnav-divider { display: none; }
-          .topnav-user-name { max-width: 70px; }
-        }
-      `}</style>
-
+    <nav className="fixed top-0 left-0 w-full h-[60px] z-50 flex items-center justify-between px-4 md:px-6 bg-slate-950/80 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-black/20">
       {/* Left */}
-      <div className="topnav-left">
-        <button className="topnav-toggle" onClick={toggleSideNav} aria-label="Toggle sidebar">
+      <div className="flex items-center gap-3 md:gap-4">
+        <button
+          className="w-9 h-9 rounded-xl border border-white/10 bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all"
+          onClick={toggleSideNav}
+          aria-label="Toggle sidebar"
+        >
           {isSideNavOpen ? <X size={18} /> : <AlignLeft size={18} />}
         </button>
 
-        <a href="/dashboard" className="topnav-brand">
-          <div className="topnav-brand-icon">🎓</div>
-          <span className="topnav-brand-text">SIET LMS</span>
-        </a>
+        <Link to="/dashboard/courses" className="flex items-center gap-2.5 no-underline">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-sm shadow-md shadow-sky-500/25">
+            🎓
+          </div>
+          <span className="font-extrabold text-base tracking-tight text-white hidden sm:inline-block">
+            SIET <span className="text-sky-400">PORTAL</span>
+          </span>
+        </Link>
 
-        <div className="topnav-divider" />
-        <span className="topnav-welcome">
-          Welcome back, <strong>{studentName}</strong>
+        <div className="hidden md:block w-px h-5 bg-white/10 mx-1" />
+        <span className="hidden md:inline-block text-xs text-slate-400">
+          Welcome, <strong className="text-slate-200 font-semibold">{currentName}</strong>
         </span>
       </div>
 
       {/* Right */}
-      <div className="topnav-right">
-        <div className="topnav-user-wrap" ref={dropdownRef}>
+      <div className="flex items-center gap-3">
+        <div className="relative" ref={dropdownRef}>
           <button
-            className="topnav-user-btn"
+            className="flex items-center gap-2.5 p-1.5 pr-3 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 hover:border-sky-500/30 transition-all"
             onClick={() => setIsDropdownOpen((v) => !v)}
             aria-expanded={isDropdownOpen}
-            aria-haspopup="true"
           >
-            <div className="topnav-avatar">{initials}</div>
-            <div className="topnav-user-info">
-              <span className="topnav-user-name">{studentName}</span>
-              <span className="topnav-user-id">ID {studentID}</span>
+            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+              {initials}
             </div>
-            <ChevronDown size={14} className={`topnav-chevron ${isDropdownOpen ? 'open' : ''}`} />
+            <div className="flex flex-col items-start leading-none text-left">
+              <span className="text-xs font-semibold text-slate-200 max-w-[100px] truncate">
+                {currentName}
+              </span>
+              <span className="text-[10px] text-sky-400 font-mono mt-0.5">ID: {currentId}</span>
+            </div>
+            <ChevronDown
+              size={13}
+              className={`text-slate-400 transition-transform duration-200 ${
+                isDropdownOpen ? 'rotate-180' : ''
+              }`}
+            />
           </button>
 
           {isDropdownOpen && (
-            <div className="topnav-dropdown" role="menu">
-              <div className="topnav-dropdown-header">
-                <div className="topnav-dropdown-name">{studentName}</div>
-                <div className="topnav-dropdown-id">Student ID: {studentID}</div>
+            <div className="absolute top-full right-0 mt-2 min-w-[200px] rounded-2xl bg-slate-900 border border-white/10 shadow-2xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+              <div className="px-3 py-2.5 border-b border-white/5 mb-1">
+                <div className="text-xs font-bold text-white truncate">{currentName}</div>
+                <div className="text-[11px] text-slate-400 truncate">ID: {currentId}</div>
               </div>
-              <a
-                href="/dashboard/profile"
-                className="topnav-dropdown-item"
+
+              <Link
+                to="/dashboard/profile"
+                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
                 onClick={() => setIsDropdownOpen(false)}
               >
-                <User size={15} /> Profile
-              </a>
-              <div className="topnav-dropdown-sep" />
-              <button className="topnav-dropdown-item danger" onClick={handleLogout}>
-                <LogOut size={15} /> Sign out
+                <User size={14} className="text-sky-400" /> My Profile
+              </Link>
+
+              <div className="my-1 border-t border-white/5" />
+
+              <button
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-colors"
+                onClick={handleLogout}
+              >
+                <LogOut size={14} /> Sign out
               </button>
             </div>
           )}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FilePlus2, Edit3Icon, Trash2Icon, FolderPlus } from 'lucide-react';
+import { FilePlus2, Edit3Icon, Trash2Icon, FolderPlus, Layers, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 // Generic Modal Component
@@ -17,21 +17,32 @@ const Modal = ({ isOpen, onClose, onConfirm, placeholder, title, initialValue })
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-50">
-      <div className="bg-white p-6 rounded shadow-md w-80">
-        <h2 className="text-lg font-semibold mb-4">{title}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="bg-slate-900 border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-extrabold text-white">{title}</h2>
+          <button onClick={onClose} className="text-slate-500 hover:text-slate-300 transition-colors">
+            <X size={16} />
+          </button>
+        </div>
         <input
           type="text"
           placeholder={placeholder}
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          className="w-full p-2 border rounded mb-4"
+          className="w-full p-3 bg-slate-950 border border-white/10 text-slate-200 text-sm rounded-xl focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 focus:outline-none placeholder-slate-500"
         />
-        <div className="flex justify-end">
-          <button onClick={onClose} className="bg-gray-400 text-white px-3 py-1 rounded mr-2">
+        <div className="flex justify-end gap-2.5">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 bg-white/5 text-slate-300 border border-white/10 rounded-xl text-xs font-semibold hover:bg-white/10 transition-all"
+          >
             Cancel
           </button>
-          <button onClick={handleConfirm} className="bg-blue-500 text-white px-3 py-1 rounded">
+          <button
+            onClick={handleConfirm}
+            className="px-5 py-2 bg-gradient-to-r from-amber-500 to-rose-600 text-white rounded-xl text-xs font-bold shadow-lg shadow-amber-500/20 transition-all"
+          >
             Confirm
           </button>
         </div>
@@ -42,16 +53,25 @@ const Modal = ({ isOpen, onClose, onConfirm, placeholder, title, initialValue })
 
 // Test Component
 const Test = ({ testName, onDelete, onEdit }) => (
-  <li className="flex justify-between items-center mt-1">
-    <Link to={`/adashboard/amodules/atest`} className="text-blue-600 hover:underline">
-      {testName}
+  <li className="group flex items-center justify-between py-2 px-3 rounded-xl hover:bg-white/5 transition-colors">
+    <Link
+      to={`/adashboard/amodules/atest`}
+      className="text-amber-400 hover:text-amber-300 text-xs font-semibold transition-colors no-underline"
+    >
+      📄 {testName}
     </Link>
-    <div className="flex space-x-2">
-      <button onClick={onEdit} className="text-blue-500">
-        <Edit3Icon size={18} />
+    <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+      <button
+        onClick={onEdit}
+        className="w-6 h-6 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-sky-400 hover:bg-sky-500/15 hover:border-sky-500/30 transition-all"
+      >
+        <Edit3Icon size={11} />
       </button>
-      <button onClick={onDelete} className="text-red-500">
-        <Trash2Icon size={18} />
+      <button
+        onClick={onDelete}
+        className="w-6 h-6 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-rose-400 hover:bg-rose-500/15 hover:border-rose-500/30 transition-all"
+      >
+        <Trash2Icon size={11} />
       </button>
     </div>
   </li>
@@ -65,43 +85,52 @@ const Section = ({ section, onEdit, onDelete, onAddTest, onDeleteTest, onAddSect
   const [selectedTest, setSelectedTest] = useState('');
 
   return (
-    <div className="mb-6 border-b pb-4">
-      <div className="flex justify-between items-center">
-        <h3 className="text-xl font-semibold">{section.name}</h3>
-        <div className="flex space-x-2">
-          <div title="Add Test">
-            <FilePlus2
-              className="text-green-500 cursor-pointer"
-              onClick={() => setIsAddTestModalOpen(true)}
-              size={18}
-            />
+    <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-5 mb-4 hover:border-white/15 transition-all">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500/20 to-rose-500/20 border border-amber-500/20 flex items-center justify-center">
+            <Layers className="w-4 h-4 text-amber-400" />
           </div>
-          <div title="Edit Section">
-            <Edit3Icon
-              className="text-blue-500 cursor-pointer"
-              onClick={() => onEdit(section.id)}
-              size={18}
-            />
-          </div>
-          <div title="Delete Section">
-            <Trash2Icon
-              className="text-red-500 cursor-pointer"
-              onClick={() => onDelete(section.id)}
-              size={18}
-            />
-          </div>
-          <div title="Add Section">
-            <FolderPlus
-              className="text-blue-500 cursor-pointer"
-              onClick={() => setIsAddSectionModalOpen(true)}
-              size={18}
-            />
-          </div>
+          <h3 className="text-base font-bold text-white">{section.name}</h3>
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/5 text-slate-400 border border-white/5">
+            {section.tests.length} tests
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            title="Add Test"
+            onClick={() => setIsAddTestModalOpen(true)}
+            className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-emerald-400 hover:bg-emerald-500/15 hover:border-emerald-500/30 transition-all"
+          >
+            <FilePlus2 size={13} />
+          </button>
+          <button
+            title="Edit Section"
+            onClick={() => onEdit(section.id)}
+            className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-sky-400 hover:bg-sky-500/15 hover:border-sky-500/30 transition-all"
+          >
+            <Edit3Icon size={13} />
+          </button>
+          <button
+            title="Delete Section"
+            onClick={() => onDelete(section.id)}
+            className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-rose-400 hover:bg-rose-500/15 hover:border-rose-500/30 transition-all"
+          >
+            <Trash2Icon size={13} />
+          </button>
+          <button
+            title="Add Section After"
+            onClick={() => setIsAddSectionModalOpen(true)}
+            className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-amber-400 hover:bg-amber-500/15 hover:border-amber-500/30 transition-all"
+          >
+            <FolderPlus size={13} />
+          </button>
         </div>
       </div>
 
       {/* Test List */}
-      <ul className="mt-2">
+      <ul className="space-y-0.5">
         {section.tests.map((test, index) => (
           <Test
             key={index}
@@ -109,7 +138,7 @@ const Section = ({ section, onEdit, onDelete, onAddTest, onDeleteTest, onAddSect
             onDelete={() => onDeleteTest(section.id, test)}
             onEdit={() => {
               setSelectedTest(test);
-              setIsEditTestModalOpen(true); // Open the edit modal
+              setIsEditTestModalOpen(true);
             }}
           />
         ))}
@@ -130,11 +159,11 @@ const Section = ({ section, onEdit, onDelete, onAddTest, onDeleteTest, onAddSect
         onClose={() => setIsEditTestModalOpen(false)}
         onConfirm={(newTestName) => {
           onEditTest(section.id, selectedTest, newTestName);
-          setSelectedTest(''); // Clear selected test after editing
+          setSelectedTest('');
         }}
         placeholder="Edit test name"
         title="Edit Test"
-        initialValue={selectedTest} // Pass selected test name to the modal
+        initialValue={selectedTest}
       />
 
       {/* Add Section Modal */}
@@ -211,13 +240,18 @@ const A_Modules = () => {
   };
 
   return (
-    <div className="p-4">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold">TEST MANAGEMENT</h2>
-       
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-extrabold text-white flex items-center gap-2.5">
+            <Layers className="w-5 h-5 text-amber-400" />
+            Test Management
+          </h2>
+          <p className="text-xs text-slate-400">Organize sections, modules, and assessments</p>
+        </div>
       </div>
 
-      <div className="h-96 overflow-y-auto border-t border-gray-300 custom-scroll">
+      <div className="max-h-[65vh] overflow-y-auto custom-scroll pr-1 space-y-0">
         {sections.map((section) => (
           <Section
             key={section.id}
@@ -239,7 +273,7 @@ const A_Modules = () => {
         onConfirm={handleUpdateSection}
         placeholder="Edit section name"
         title="Edit Section"
-        initialValue={sectionToEdit ? sectionToEdit.name : ''} // Set initial value for the edit modal
+        initialValue={sectionToEdit ? sectionToEdit.name : ''}
       />
     </div>
   );

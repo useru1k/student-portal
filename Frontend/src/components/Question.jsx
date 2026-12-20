@@ -1,13 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
+import { ChevronLeft, ChevronRight, Clock, Award, HelpCircle } from 'lucide-react';
 import Question1 from './Question1';
 import Question2 from './Question2';
 
-const Question = ({ currentIndex, setCurrentIndex, onNext, onPrevious, restartSignal ,showPopup,handleSubmit}) => {
-  const initialTimers = [9000,9000];
+const Question = ({
+  currentIndex,
+  setCurrentIndex,
+  onNext,
+  onPrevious,
+  restartSignal,
+  showPopup,
+  handleSubmit,
+}) => {
+  const initialTimers = [9000, 9000];
   const [timers, setTimers] = useState(() => {
-    const savedTimers = JSON.parse(localStorage.getItem('questionTimers'));
-    return savedTimers || initialTimers;
+    try {
+      const savedTimers = JSON.parse(localStorage.getItem('questionTimers'));
+      return savedTimers || initialTimers;
+    } catch (e) {
+      return initialTimers;
+    }
   });
   const [availableQuestions, setAvailableQuestions] = useState([0, 1]);
   const timerRef = useRef(null);
@@ -15,18 +27,22 @@ const Question = ({ currentIndex, setCurrentIndex, onNext, onPrevious, restartSi
   const questions = [<Question1 key={0} />, <Question2 key={1} />];
 
   useEffect(() => {
-    const savedIndex = JSON.parse(localStorage.getItem('currentIndex'));
-    const savedAvailableQuestions = JSON.parse(localStorage.getItem('availableQuestions'));
+    try {
+      const savedIndex = JSON.parse(localStorage.getItem('currentIndex'));
+      const savedAvailableQuestions = JSON.parse(
+        localStorage.getItem('availableQuestions')
+      );
 
-    if (savedAvailableQuestions) {
-      setAvailableQuestions(savedAvailableQuestions);
-    }
+      if (savedAvailableQuestions) {
+        setAvailableQuestions(savedAvailableQuestions);
+      }
 
-    if (savedIndex !== null && savedAvailableQuestions?.includes(savedIndex)) {
-      setCurrentIndex(savedIndex);
-    } else if (savedAvailableQuestions?.length > 0) {
-      setCurrentIndex(savedAvailableQuestions[0]);
-    }
+      if (savedIndex !== null && savedAvailableQuestions?.includes(savedIndex)) {
+        setCurrentIndex(savedIndex);
+      } else if (savedAvailableQuestions?.length > 0) {
+        setCurrentIndex(savedAvailableQuestions[0]);
+      }
+    } catch (e) {}
   }, [setCurrentIndex]);
 
   useEffect(() => {
@@ -66,14 +82,13 @@ const Question = ({ currentIndex, setCurrentIndex, onNext, onPrevious, restartSi
   }, [currentIndex, availableQuestions]);
 
   useEffect(() => {
-
     const allTimersZero = timers.every((time) => time === 0);
 
     if (allTimersZero) {
-      showPopup('All questions have expired! Submitting now...');
-      handleSubmit(); // Call the submit function to handle the final submission
+      showPopup('Assessment time expired! Submitting code...');
+      handleSubmit();
       localStorage.removeItem('questionTimers');
-      window.close(); // Optionally close the window after submission
+      window.close();
     }
     const expiredQuestions = timers
       .map((time, index) => (time === 0 ? index : null))
@@ -92,7 +107,7 @@ const Question = ({ currentIndex, setCurrentIndex, onNext, onPrevious, restartSi
     }
 
     if (remainingQuestions.length === 0) {
-      showPopup('All questions have expired!');
+      showPopup('Assessment time expired!');
       localStorage.removeItem('questionTimers');
       window.close();
     }
@@ -110,69 +125,75 @@ const Question = ({ currentIndex, setCurrentIndex, onNext, onPrevious, restartSi
     }
   };
 
+  const currentRemaining = timers[currentIndex] || 0;
+  const isUrgent = currentRemaining < 300;
+
   return (
-    <div className="relative  w-full h-[90vh] overflow-hidden  bg-gradient-to-r from-[#2b2e33] to-[#1c1e22] flex flex-col items-start justify-start font-inter mx-1">
-    <div
-  className="absolute flex flex-col justify-start text-white z-[1] rounded-md inset-0.5 
-  bg-[#282c34] bg-opacity-80 backdrop-blur-md w-full h-full overflow-y-auto pt-3 px-4 pb-12 sm:px-6 
-  [&::-webkit-scrollbar]:w-2 
-   [&::-webkit-scrollbar]:h-2
-  [&::-webkit-scrollbar-track]:rounded-full 
-  [&::-webkit-scrollbar-track]:bg-gray-800 
-  [&::-webkit-scrollbar-thumb]:rounded-full 
-  [&::-webkit-scrollbar-thumb]:bg-gray-600"
->
-        <div className="w-full">
-          <div className="flex justify-between mb-4 items-start">
-            <div
-              className={`text-white text-xs md:text-sm text-left py-1 px-3 rounded-full ${
-                timers[currentIndex] < 10 ? 'bg-red-600' : 'bg-blue-600 bg-opacity-80 shadow-sm'
-              }`}
-            >
-              Time Left: {formatTime(timers[currentIndex])}
-            </div>
-            <div className="text-white text-xs md:text-sm text-left py-1 px-3 rounded-full bg-blue-600 bg-opacity-80 shadow-sm">
-              Score: 0.0 / 10
-            </div>
-          </div>
-
-          <div className="mb-2 w-full text-xs md:text-sm leading-relaxed text-left">
-            {questions[currentIndex]}
-          </div>
-        </div>
-      </div>
-
-      <div className="absolute bottom-2 flex items-center justify-center w-full z-10 space-x-2 md:space-x-4">
-        <button
-          type="button"
-          className="bg-blue-500 text-white py-1 px-3 md:py-2 md:px-4 rounded-md shadow-md hover:bg-blue-400 transition-transform transform hover:scale-105 disabled:opacity-50 flex items-center justify-center"
-          onClick={onPrevious}
-          disabled={availableQuestions.indexOf(currentIndex) === 0}
-        >
-          <FaArrowLeft />
-        </button>
-
-        <div className="flex justify-start items-start space-x-1">
+    <div className="flex flex-col h-full bg-slate-900/90 border border-white/10 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-xl">
+      {/* Pane Header */}
+      <div className="flex items-center justify-between px-4 py-3 bg-slate-950/70 border-b border-white/10 flex-shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto custom-scroll">
           {availableQuestions.map((index) => (
             <button
               key={index}
-              className={`rounded-full w-5 h-5 md:w-6 md:h-6 flex items-center justify-center text-xs font-semibold ${
-                currentIndex === index ? 'bg-blue-600 text-white' : 'bg-gray-600 text-gray-300'
-              } transition-transform transform hover:scale-110`}
               onClick={() => navigateToQuestion(index)}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
+                currentIndex === index
+                  ? 'bg-sky-500 text-white shadow-md shadow-sky-500/25'
+                  : 'bg-white/5 text-slate-400 hover:text-slate-200 hover:bg-white/10'
+              }`}
             >
-              {index + 1}
+              Problem {index + 1}
             </button>
           ))}
         </div>
 
+        <div className="flex items-center gap-2">
+          <div
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold font-mono border ${
+              isUrgent
+                ? 'bg-rose-500/15 text-rose-400 border-rose-500/30 animate-pulse'
+                : 'bg-sky-500/10 text-sky-400 border-sky-500/20'
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            {formatTime(currentRemaining)}
+          </div>
+          <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/5 text-slate-300 border border-white/5">
+            <Award className="w-3.5 h-3.5 text-amber-400" />
+            10 Pts
+          </div>
+        </div>
+      </div>
+
+      {/* Question Content Body */}
+      <div className="flex-1 overflow-y-auto p-4 md:p-6 custom-scroll">
+        {questions[currentIndex]}
+      </div>
+
+      {/* Bottom Navigation Toolbar */}
+      <div className="flex items-center justify-between p-3.5 bg-slate-950/80 border-t border-white/10 flex-shrink-0">
         <button
           type="button"
-          className="bg-blue-500 text-white py-1 px-3 md:py-2 md:px-4 rounded-md shadow-md hover:bg-blue-400 transition-transform transform hover:scale-105 disabled:opacity-50 flex items-center justify-center"
+          onClick={onPrevious}
+          disabled={availableQuestions.indexOf(currentIndex) === 0}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-white/5 text-xs font-semibold text-slate-300 hover:text-white border border-white/10 transition-all"
+        >
+          <ChevronLeft className="w-4 h-4" /> Previous
+        </button>
+
+        <div className="text-xs text-slate-400 font-medium">
+          Task <strong className="text-slate-200">{currentIndex + 1}</strong> of{' '}
+          {availableQuestions.length}
+        </div>
+
+        <button
+          type="button"
           onClick={onNext}
           disabled={availableQuestions.indexOf(currentIndex) === availableQuestions.length - 1}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-white/5 text-xs font-semibold text-slate-300 hover:text-white border border-white/10 transition-all"
         >
-          <FaArrowRight />
+          Next <ChevronRight className="w-4 h-4" />
         </button>
       </div>
     </div>
