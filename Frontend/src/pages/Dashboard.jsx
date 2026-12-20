@@ -30,9 +30,9 @@ const Dashboard = () => {
       <style>{`
         .dashboard-shell {
           min-height: 100vh;
-          background: #060913;
+          background: #f5f6f8;
           font-family: 'Inter', sans-serif;
-          color: #e2e8f0;
+          color: #263445;
         }
 
         .dashboard-body {
@@ -61,7 +61,7 @@ const Dashboard = () => {
           display: none;
           position: fixed;
           inset: 0;
-          background: rgba(0,0,0,0.65);
+          background: rgba(38,52,69,0.24);
           z-index: 35;
           backdrop-filter: blur(4px);
         }

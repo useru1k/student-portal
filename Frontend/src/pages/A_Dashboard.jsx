@@ -37,7 +37,7 @@ const A_Dashboard = () => {
   const toggleSideNav = () => setSideNavOpen((v) => !v);
 
   return (
-    <div className="min-h-screen bg-[#060913] font-sans text-slate-200">
+    <div className="portal-page-shell min-h-screen font-sans text-slate-200">
       <A_TopNav
         isSideNavOpen={isSideNavOpen}
         toggleSideNav={toggleSideNav}

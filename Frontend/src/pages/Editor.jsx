@@ -135,7 +135,7 @@ const Editor = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#060913] flex flex-col font-sans overflow-hidden">
+    <div className="portal-page-shell min-h-screen flex flex-col font-sans overflow-hidden">
       {/* Top Navbar */}
       <Navbar
         streakCount={1}
