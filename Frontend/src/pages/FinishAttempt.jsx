@@ -33,7 +33,7 @@ const FinishAttempt = () => {
   const isPass = submission.status === "Pass" || submission.marksObtained >= 50;
 
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-200 py-10 px-4 sm:px-6 flex justify-center items-start font-sans">
+    <div className="portal-page-shell min-h-screen text-slate-200 py-10 px-4 sm:px-6 flex justify-center items-start font-sans">
       <div className="max-w-3xl w-full space-y-6">
         {/* Scorecard Hero Banner */}
         <div className="relative overflow-hidden rounded-3xl bg-slate-900/90 border border-white/10 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
